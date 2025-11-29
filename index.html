@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Daily LS PK17 Report – Today Updated Results</title>
+<meta name="description" content="Daily LS PK17 Report – Live daily results, PK17, GM, LS1, AK, LS2, LS3. Manual updates, mobile-friendly, pink-black theme.">
+<meta name="keywords" content="LS PK17, PK17 Report, GM Result, LS1 Result, LS2 Result, LS3 Result, AK Result, Daily LS Report">
+<!-- Google verification placeholder -->
+<meta name="google-site-verification" content="PUT_YOUR_GOOGLE_VERIFICATION_CODE_HERE">
+<link rel="canonical" href="https://dailyls17pkreports.github.io/LS-PK17/">
+
+<style>
+  :root{
+    --pink:#ff69b4;
+    --hot:#ff1493;
+    --black:#000;
+    --panel-bg: rgba(0,0,0,0.72);
+  }
+  html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;background:#000;color:#fff;}
+  body{background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed; transition:background 0.3s ease;}
+  .wrap{max-width:980px;margin:0 auto;padding:18px;}
+  header{ text-align:center; margin-bottom:10px;}
+  h1{color:var(--pink);font-size:2.4rem; margin:6px 0 2px; text-shadow:2px 2px 6px rgba(0,0,0,0.7);}
+  .subtitle{color:#ddd;font-size:0.95rem;margin-bottom:14px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  button, input[type=file]{cursor:pointer}
+  .box{background:var(--panel-bg);border:2px solid var(--pink);border-radius:12px;padding:12px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+  #imagePreview{display:flex;gap:8px;flex-wrap:wrap;align-items:center; justify-content:center;overflow:auto; padding:6px}
+  #imagePreview img{max-width:110px;height:70px;object-fit:cover;border:2px solid var(--pink);border-radius:6px}
+  .date-title{color:var(--pink);font-weight:bold;font-size:1.12rem;margin-bottom:8px;text-align:left}
+  table{width:100%;border-collapse:collapse;margin-bottom:6px}
+  td{border:1px solid var(--pink);padding:10px;font-size:18px}
+  .name{width:60%;text-align:left;font-weight:700}
+  .result{width:40%;text-align:center;color:var(--hot);font-weight:800;cursor:pointer}
+  .muted{color:#bbb;font-size:0.95rem}
+  .row-actions{display:flex;gap:8px;justify-content:center;margin-top:6px}
+  .small{font-size:0.92rem;color:#ccc}
+  .history-list .box{margin-bottom:10px}
+  .tiny{font-size:0.85rem;color:#bbb}
+  .flex{display:flex;gap:8px;align-items:center;justify-content:center}
+  @media (max-width:600px){
+    h1{font-size:1.6rem}
+    td{font-size:16px;padding:8px}
+    #imagePreview img{max-width:80px;height:60px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Daily LS PK17 Report</h1>
+    <div class="subtitle">Fast updates — PK17 · GM · LS1 · AK · LS2 · LS3</div>
+  </header>
+
+  <!-- Image upload and gallery -->
+  <div class="box" id="galleryBox">
+    <div class="flex">
+      <input id="imgUpload" type="file" accept="image/*" multiple>
+      <button id="clearBgBtn" title="Remove background">Remove Background</button>
+      <button id="deleteAllImgs" title="Delete all uploaded images">Delete All Images</button>
+    </div>
+    <div id="imagePreview" style="margin-top:10px"></div>
+    <div class="tiny" style="margin-top:6px">Upload your own photo(s) — click a preview to set as page background. Images are stored in your browser (localStorage).</div>
+  </div>
+
+  <!-- Today box -->
+  <div class="box" id="todayBox">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="date-title" id="todayLabel">Today – </div>
+      <div class="flex">
+        <button id="archiveBtn" title="Archive today's results to history">Archive Today's Results</button>
+        <button id="clearTodayBtn" title="Clear today's results">Clear Today</button>
+      </div>
+    </div>
+
+    <table id="todayTable" aria-label="Today results table">
+      <!-- rows injected by JS -->
+    </table>
+    <div class="small">Tap any result (✖) to edit — changes save automatically.</div>
+  </div>
+
+  <!-- Reference table -->
+  <div class="box">
+    <div class="date-title">Reference: Name & Time</div>
+    <table>
+      <tr><td class="name">PK17</td><td class="result">05:30 PM</td></tr>
+      <tr><td class="name">GM</td><td class="result">07:00 PM</td></tr>
+      <tr><td class="name">LS1</td><td class="result">09:00 PM</td></tr>
+      <tr><td class="name">AK</td><td class="result">10:04 PM</td></tr>
+      <tr><td class="name">LS2</td><td class="result">12:00 AM</td></tr>
+      <tr><td class="name">LS3</td><td class="result">02:30 AM</td></tr>
+    </table>
+  </div>
+
+  <!-- History -->
+  <div id="historyContainer" class="history-list"></div>
+
+  <footer style="text-align:center;margin:18px 0;color:#aaa;font-size:0.9rem">
+    <div>Auto-saved in your browser. History limited to last 5 days.</div>
+    <div class="tiny">To make site public & searchable, use GitHub Pages URL you already have.</div>
+  </footer>
+</div>
+
+<script>
+/* -------------------
+  State stored in localStorage under key: ls_pk17_state
+  structure:
+  {
+    images: [dataURL, ...],
+    today: { date: 'DD-MM-YYYY', results: {PK17:'',GM:'',LS1:'',AK:'',LS2:'',LS3:''} },
+    history: [{date:'DD-MM-YYYY', results:{...}}, ...]  // newest first
+  }
+----------------------*/
+
+const STORAGE_KEY = 'ls_pk17_state_v1';
+const NAMES = ['PK17','GM','LS1','AK','LS2','LS3'];
+const MAX_HISTORY = 5;
+
+function formatDate(d){ const dd=String(d.getDate()).padStart(2,'0'); const mm=String(d.getMonth()+1).padStart(2,'0'); return `${dd}-${mm}-${d.getFullYear()}`; }
+
+function defaultTodayObj(dateStr){
+  const res = {}; NAMES.forEach(n=>res[n]='✖'); return {date: dateStr, results: res};
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return {images:[], today: defaultTodayObj(formatDate(new Date())), history:[]};
+    const parsed = JSON.parse(raw);
+    // safety: ensure keys exist
+    if(!parsed.images) parsed.images = [];
+    if(!parsed.today || !parsed.today.date) parsed.today = defaultTodayObj(formatDate(new Date()));
+    if(!parsed.history) parsed.history = [];
+    return parsed;
+  }catch(e){ console.warn('loadState err',e); return {images:[], today: defaultTodayObj(formatDate(new Date())), history:[]}; }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function ensureDateSync(){
+  const todayStr = formatDate(new Date());
+  if(state.today.date !== todayStr){
+    // move previous today to history (if has any non-cross entry or even if all crosses we can archive)
+    const prev = state.today;
+    // push prev at beginning
+    state.history.unshift(prev);
+    // trim to MAX_HISTORY
+    if(state.history.length > MAX_HISTORY) state.history = state.history.slice(0, MAX_HISTORY);
+    // create fresh today
+    state.today = defaultTodayObj(todayStr);
+    saveState();
+  }
+}
+
+/* Rendering */
+const todayLabel = document.getElementById('todayLabel');
+const todayTable = document.getElementById('todayTable');
+const historyContainer = document.getElementById('historyContainer');
+const imagePreview = document.getElementById('imagePreview');
+
+function renderImages(){
+  imagePreview.innerHTML = '';
+  state.images.forEach((dataUrl, idx) => {
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    img.title = 'Click to set as background. Right-top Delete';
+    img.addEventListener('click', ()=> {
+      document.body.style.backgroundImage = `url(${dataUrl})`;
+      // save choice as current background (optional store)
+      state.currentBackground = dataUrl;
+      saveState();
+    });
+    // delete button overlay
+    const wrapper = document.createElement('div');
+    wrapper.style.position='relative';
+    wrapper.style.display='inline-block';
+    wrapper.appendChild(img);
+
+    const del = document.createElement('button');
+    del.textContent='X';
+    del.title='Delete image';
+    del.style.position='absolute';
+    del.style.right='4px';
+    del.style.top='4px';
+    del.style.padding='2px 6px';
+    del.style.background='var(--pink)';
+    del.style.border='none';
+    del.style.borderRadius='4px';
+    del.style.cursor='pointer';
+    del.addEventListener('click', (ev)=> {
+      ev.stopPropagation();
+      if(confirm('Delete this image?')){
+        state.images.splice(idx,1);
+        // if deleted was current background, clear
+        if(state.currentBackground === dataUrl){ state.currentBackground = null; document.body.style.backgroundImage='none'; }
+        saveState(); renderAll();
+      }
+    });
+    wrapper.appendChild(del);
+    imagePreview.appendChild(wrapper);
+  });
+}
+
+function renderToday(){
+  todayLabel.textContent = 'Today – ' + state.today.date;
+  todayTable.innerHTML = '';
+  NAMES.forEach(name=>{
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td'); tdName.className='name'; tdName.textContent = name;
+    const tdRes = document.createElement('td'); tdRes.className='result';
+    tdRes.textContent = state.today.results[name] || '✖';
+    tdRes.addEventListener('click', ()=>{
+      const current = tdRes.textContent === '✖' ? '' : tdRes.textContent;
+      const val = prompt(`Enter result for ${name}:`, current);
+      if(val !== null){
+        const v = val.trim() || '✖';
+        tdRes.textContent = v;
+        state.today.results[name] = v;
+        saveState();
+      }
+    });
+    tr.appendChild(tdName); tr.appendChild(tdRes);
+    todayTable.appendChild(tr);
+  });
+}
+
+function renderHistory(){
+  historyContainer.innerHTML = '';
+  if(!state.history || state.history.length === 0){
+    const note = document.createElement('div'); note.className='box'; note.textContent='No previous results yet.';
+    historyContainer.appendChild(note); return;
+  }
+  state.history.forEach(item=>{
+    const box = document.createElement('div'); box.className='box';
+    const title = document.createElement('div'); title.className='date-title'; title.textContent = 'Date: ' + item.date;
+    box.appendChild(title);
+    const tbl = document.createElement('table');
+    Object.keys(item.results).forEach(name=>{
+      const r = item.results[name] || '✖';
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); td1.className='name'; td1.textContent = name;
+      const td2 = document.createElement('td'); td2.className='result'; td2.textContent = r;
+      tr.appendChild(td1); tr.appendChild(td2); tbl.appendChild(tr);
+    });
+    box.appendChild(tbl);
+    historyContainer.appendChild(box);
+  });
+}
+
+function renderAll(){
+  renderImages();
+  // set saved background if present
+  if(state.currentBackground) document.body.style.backgroundImage = `url(${state.currentBackground})`;
+  renderToday();
+  renderHistory();
+}
+
+/* Actions */
+document.getElementById('imgUpload').addEventListener('change', function(e){
+  const files = Array.from(e.target.files);
+  if(files.length===0) return;
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      state.images.push(evt.target.result);
+      // automatically set as background (last uploaded)
+      state.currentBackground = evt.target.result;
+      saveState(); renderAll();
+    }
+    reader.readAsDataURL(file);
+  });
+  // clear input
+  e.target.value = '';
+});
+
+document.getElementById('clearBgBtn').addEventListener('click', ()=>{
+  document.body.style.backgroundImage = 'none';
+  state.currentBackground = null;
+  saveState();
+  renderAll();
+});
+
+document.getElementById('deleteAllImgs').addEventListener('click', ()=>{
+  if(confirm('Delete all uploaded images?')){
+    state.images = [];
+    state.currentBackground = null;
+    saveState(); renderAll();
+  }
+});
+
+document.getElementById('archiveBtn').addEventListener('click', ()=>{
+  // push today's copy into history
+  const todayCopy = JSON.parse(JSON.stringify(state.today));
+  state.history.unshift(todayCopy);
+  // trim
+  if(state.history.length > MAX_HISTORY) state.history = state.history.slice(0, MAX_HISTORY);
+  // reset today
+  state.today = defaultTodayObj(formatDate(new Date()));
+  saveState(); renderAll();
+  alert('Today archived to history.');
+});
+
+document.getElementById('clearTodayBtn').addEventListener('click', ()=>{
+  if(confirm('Clear today results (set to ✖)?')){
+    state.today = defaultTodayObj(formatDate(new Date()));
+    saveState(); renderAll();
+  }
+});
+
+/* Init */
+let state = loadState();
+ensureDateSync(); // if date changed since last visit, archive previous
+renderAll();
+
+/* Extra: auto-archive at midnight if user keeps page open (optional) */
+setInterval(()=>{
+  const todayStr = formatDate(new Date());
+  if(state.today.date !== todayStr){
+    // archive previous
+    const prev = state.today;
+    state.history.unshift(prev);
+    if(state.history.length > MAX_HISTORY) state.history = state.history.slice(0, MAX_HISTORY);
+    state.today = defaultTodayObj(todayStr);
+    saveState();
+    renderAll();
+    console.log('Date changed — archived previous day automatically.');
+  }
+}, 60_000); // check every minute
+
+</script>
+</body>
+</html>
